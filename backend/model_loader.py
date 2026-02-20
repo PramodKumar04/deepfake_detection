@@ -1,24 +1,24 @@
 import torch
 import torch.nn as nn
-from torchvision import models
+import timm
 
 
 class SpatialCNN(nn.Module):
     def __init__(self):
         super().__init__()
-        self.base = models.efficientnet_b0(weights=None)
 
-        in_features = self.base.classifier[1].in_features
-
-        self.base.classifier = nn.Sequential(
-            nn.Linear(in_features, 128),
-            nn.ReLU(),
-            nn.Dropout(0.4),
-            nn.Linear(128, 1)
+        self.backbone = timm.create_model(
+            'efficientnet_b0',
+            pretrained=False
         )
 
+        in_features = self.backbone.classifier.in_features
+
+        # IMPORTANT: Must match training
+        self.backbone.classifier = nn.Linear(in_features, 2)
+
     def forward(self, x):
-        return self.base(x)
+        return self.backbone(x)
 
 
 def load_model(model_path: str, device: str):

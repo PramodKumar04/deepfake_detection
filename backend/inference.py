@@ -34,7 +34,9 @@ def predict_video(video_path, model, device, fps=5, threshold=0.65):
 
         with torch.no_grad():
             output = model(input_tensor)
-            prob = torch.sigmoid(output).item()
+            probs = torch.softmax(output, dim=1)
+            prob = probs[0][1].item()   # probability of FAKE class
+
             scores.append(prob)
 
     if len(scores) == 0:
@@ -45,10 +47,24 @@ def predict_video(video_path, model, device, fps=5, threshold=0.65):
         }
 
     final_score = float(np.mean(scores))
-    prediction = "FAKE" if final_score > threshold else "REAL"
+    print(f"DEBUG: Final Score for {video_path}: {final_score}")
+    fake_prob = final_score
+    
+    # New threshold logic
+    if fake_prob > 0.60:
+        prediction = "FAKE"
+        confidence = fake_prob
+    elif fake_prob > 0.50:
+        prediction = "MODERATE" # Indicates uncertainty or potential fake
+        confidence = fake_prob 
+    else:
+        prediction = "REAL"
+        confidence = 1 - fake_prob
 
     return {
         "prediction": prediction,
-        "confidence": round(final_score, 4),
-        "frames_used": len(scores)
+        "confidence": round(confidence, 4),
+        "fake_percentage": round(fake_prob * 100, 2), # Explicit 0-100 score
+        "frames_used": len(scores),
+        "frame_predictions": scores # Return raw scores for charting
     }

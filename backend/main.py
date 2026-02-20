@@ -15,7 +15,7 @@ logging.basicConfig(level=logging.INFO)
 app = FastAPI(title="Deepfake Detection API")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "spatial.pth")
+MODEL_PATH = os.path.join(BASE_DIR, "best_ffpp_model.pth")
 
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
